@@ -128,6 +128,69 @@ function inboxOriginalLink(item, label) {
   return link;
 }
 
+function gmailMobileApp() {
+  if (/Android/i.test(navigator.userAgent)) {
+    const store = 'https://play.google.com/store/apps/details?id=com.google.android.gm';
+    return {
+      href: 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;' +
+        'package=com.google.android.gm;S.browser_fallback_url=' + encodeURIComponent(store) + ';end',
+      store, storeName: 'Google Play'
+    };
+  }
+  if (/iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) {
+    return { href: 'googlegmail://', store: 'https://apps.apple.com/app/id422689480', storeName: 'App Store' };
+  }
+  return null;
+}
+
+async function copyInboxSubject(subject, status) {
+  const success = 'Asunto copiado. Pégalo en la búsqueda de Gmail.';
+  try {
+    await navigator.clipboard.writeText(subject);
+    status.textContent = success;
+  } catch {
+    const field = document.createElement('textarea');
+    field.readOnly = true;
+    field.className = 'inbox-copy-field';
+    field.setAttribute('aria-label', 'Asunto original del correo');
+    field.value = subject;
+    status.replaceChildren('Mantén pulsado el asunto y elige Copiar.', field);
+    field.focus();
+    field.select();
+    field.setSelectionRange(0, field.value.length);
+    try {
+      if (document.execCommand('copy')) status.textContent = success;
+    } catch { /* The selected subject remains available for manual copying. */ }
+  }
+}
+
+function inboxGmailActions(item, actions) {
+  const status = inboxControl('div', '', 'inbox-mail-feedback');
+  status.setAttribute('role', 'status');
+  const copy = inboxControl('button', 'Copiar asunto', 'inbox-action');
+  copy.addEventListener('click', () => {
+    if (item.emailSubject) return copyInboxSubject(item.emailSubject, status);
+    status.textContent = item.emailSubject === '' ? 'Este correo llegó sin asunto.' : 'El asunto está pendiente de sincronizar.';
+  });
+  actions.append(copy);
+
+  const mobile = gmailMobileApp();
+  if (mobile) {
+    const launch = inboxControl('a', 'Abrir app Gmail', 'inbox-action');
+    launch.href = mobile.href;
+    launch.addEventListener('click', () => {
+      const store = inboxControl('a', mobile.storeName, '');
+      store.href = mobile.store;
+      status.replaceChildren('Si Gmail no se abrió, toca Abrir en ', store, '.');
+    });
+    actions.append(launch);
+  }
+  const original = inboxOriginalLink(item, 'Ir al correo');
+  if (original) actions.append(original);
+  actions.append(status);
+}
+
 function inboxFetch(path, options) {
   const connection = window.univalleConnection;
   return connection ? connection.request(path, options) : fetch(path, options);
@@ -181,13 +244,10 @@ async function openInboxEmail(item) {
   inboxEmailRequest = request;
   title.textContent = 'Correo';
   dialog.querySelector('.inbox-email-footer')?.remove();
-  const original = inboxOriginalLink(item, 'Ir al correo en Gmail');
-  if (original) {
-    const footer = document.createElement('footer');
-    footer.className = 'inbox-email-footer';
-    footer.append(original);
-    dialog.append(footer);
-  }
+  const footer = document.createElement('footer');
+  footer.className = 'inbox-email-footer';
+  inboxGmailActions(item, footer);
+  dialog.append(footer);
   content.textContent = 'Cargando correo…';
   content.scrollTop = 0;
   if (!dialog.open) dialog.showModal();
@@ -203,6 +263,10 @@ async function openInboxEmail(item) {
     if (request.signal.aborted) return;
 
     title.textContent = email.subject || 'Correo sin asunto';
+    if (item.emailSubject !== email.subject) {
+      footer.replaceChildren();
+      inboxGmailActions({ ...item, emailSubject: email.subject }, footer);
+    }
     const received = new Date(item.sourceAt);
     const meta = inboxControl('p', [email.sender, inboxDateAndTime.format(received)].filter(Boolean).join(' · '), 'inbox-email-meta');
     content.replaceChildren(meta);
@@ -246,14 +310,12 @@ function inboxMailActions(item, actions) {
   const read = inboxControl('button', 'Leer correo', 'inbox-action');
   read.addEventListener('click', () => openInboxEmail(item));
   actions.append(read);
-  const original = inboxOriginalLink(item, 'Ir al correo');
-  if (original) actions.append(original);
-
   if (item.rfcMessageId && !window.univalleConnection) {
     const copy = inboxControl('button', 'Copiar búsqueda', 'inbox-action');
     copy.addEventListener('click', () => copyGmailSearch(item, copy));
     actions.append(copy);
   }
+  inboxGmailActions(item, actions);
 }
 
 function renderAcademicInbox(animate = false) {

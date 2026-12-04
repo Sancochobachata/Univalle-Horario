@@ -642,8 +642,12 @@ button.inbox-dot { padding: 0; border: 0; background: var(--subject-accent, #a78
 .inbox-attachment-download { display: flex; margin-top: 0.45rem; }
 .inbox-email-attachment { cursor: pointer; }
 .inbox-email-attachments details[open] .inbox-email-body { margin-top: 0.55rem; }
-.inbox-email-footer { border-top: 1px solid #3b3b62; }
-.inbox-email-footer a { text-decoration: none; }
+.inbox-email-footer { flex-wrap: wrap; border-top: 1px solid #3b3b62; }
+.inbox-email-footer > a { text-decoration: none; }
+.inbox-mail-feedback { flex: 1 1 100%; color: #e9eaff; font-size: 0.9rem; }
+.inbox-mail-feedback:empty { display: none; }
+.inbox-mail-feedback a { color: #ddd1ff; text-decoration: underline; }
+.inbox-mail-feedback textarea { display: block; width: 100%; margin-top: 0.35rem; font: inherit; }
 #inbox-toast { position: fixed; z-index: 2100; inset-inline-start: 50%; inset-block-end: max(1.1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 0.55rem; width: min(29rem, calc(100vw - 2rem)); padding: 0.62rem; color: #f8f6ff; background: #222342; border: 1px solid #6a628b; border-radius: 13px; box-shadow: 0 12px 30px #08091e90; animation: inbox-toast-enter 210ms ease both; }
 #inbox-toast-message { flex: 1; font-size: 0.9rem; padding-inline: 0.2rem; }
 #inbox-toast img { border-radius: 7px; width: 40px; height: 40px; object-fit: cover; }
@@ -1018,7 +1022,7 @@ button.inbox-dot { padding: 0; border: 0; background: var(--subject-accent, #a78
     <button type="button" class="inbox-action" id="inbox-toast-dismiss" aria-label="Cerrar aviso">×</button>
   </div>
   <script src="./conexion.js"></script>
-  <script src="./inbox.js?v=correo"></script>
+  <script src="./inbox.js?v=asunto"></script>
   <script>
     // ==========================================
     // 1. DATOS DE LA APLICACIÓN
