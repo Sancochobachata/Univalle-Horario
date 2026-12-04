@@ -116,11 +116,13 @@ async function copyGmailSearch(item, button) {
   }
 }
 
-function gmailOriginalUrl(messageId) {
-  const web = new URL('https://mail.google.com/mail/u/');
-  web.searchParams.set('authuser', document.documentElement.dataset.gmailAccount);
-  web.hash = 'all/' + messageId;
-  return web.href;
+function inboxOriginalLink(item, label) {
+  if (!item.originalUrl) return null;
+  const link = inboxControl('a', label, 'inbox-action');
+  link.href = item.originalUrl;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
 }
 
 function inboxFetch(path, options) {
@@ -175,8 +177,14 @@ async function openInboxEmail(item) {
   const request = new AbortController();
   inboxEmailRequest = request;
   title.textContent = 'Correo';
-  const original = document.getElementById('inbox-email-original');
-  if (original) original.href = gmailOriginalUrl(item.messageId);
+  dialog.querySelector('.inbox-email-footer')?.remove();
+  const original = inboxOriginalLink(item, 'Ir al correo en Gmail');
+  if (original) {
+    const footer = document.createElement('footer');
+    footer.className = 'inbox-email-footer';
+    footer.append(original);
+    dialog.append(footer);
+  }
   content.textContent = 'Cargando correo…';
   content.scrollTop = 0;
   if (!dialog.open) dialog.showModal();
@@ -235,6 +243,8 @@ function inboxMailActions(item, actions) {
   const read = inboxControl('button', 'Leer correo', 'inbox-action');
   read.addEventListener('click', () => openInboxEmail(item));
   actions.append(read);
+  const original = inboxOriginalLink(item, 'Ir al correo');
+  if (original) actions.append(original);
 
   if (item.rfcMessageId && !window.univalleConnection) {
     const copy = inboxControl('button', 'Copiar búsqueda', 'inbox-action');
