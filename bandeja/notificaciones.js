@@ -3,11 +3,14 @@
   const permission = document.getElementById('notification-permission');
   const status = document.getElementById('notification-test-status');
   const send = document.getElementById('notification-test-send');
+  const local = document.getElementById('notification-local');
+  const localStatus = document.getElementById('notification-local-status');
   const launcher = document.getElementById('fab-test');
   const connection = window.univalleConnection;
   const publicKey = 'BDYy5utejuQbLxDckucTsnTx16wQFQsdhATia5pXoBInhs-fZj6d-CDF2EiPfoT4Y0Fdc81X2xqJwNpa0oqNp2I';
   const endpoint = '/api/inbox/notification-test';
   let registration, timer, busy = false;
+  let preparing, armed = false, asking = false;
   let clearedExpiry = 0;
 
   function deviceHint() {
@@ -16,8 +19,8 @@
     if (ios && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) {
       return 'En iPhone o iPad, abre esta página en Safari, toca Compartir y selecciona Agregar a inicio. Abre la Bandeja desde ese icono (iOS 16.4 o posterior).';
     }
-    if (!window.isSecureContext || !('serviceWorker' in navigator) || !('Notification' in window) || !('PushManager' in window)) {
-      return 'Este navegador no admite notificaciones push. Abre la Bandeja en un navegador compatible.';
+    if (!window.isSecureContext || !('serviceWorker' in navigator) || !('Notification' in window)) {
+      return 'Este navegador no puede mostrar el aviso. En Android, abre la Bandeja directamente en Chrome.';
     }
     return '';
   }
@@ -30,7 +33,52 @@
       denied: 'Permiso bloqueado. Habilita las notificaciones de esta Bandeja en los ajustes del navegador o del sistema.',
       default: 'Permiso de este dispositivo: pendiente. Se pedirá al enviar la prueba.'
     })[value];
-    send.disabled = busy || !!hint || !registration || value === 'denied' || !connection.connected();
+    local.disabled = asking || armed || !!hint || !registration || value === 'denied';
+    send.disabled = busy || !!hint || !registration?.pushManager || value === 'denied' || !connection.connected();
+  }
+
+  function prepareWorker() {
+    if (!preparing) {
+      preparing = navigator.serviceWorker.register('./notificaciones-sw.js', { scope: './', updateViaCache: 'none' })
+        .then(() => navigator.serviceWorker.ready)
+        .then(active => { registration = active; updatePermission(); })
+        .catch(() => {
+          preparing = null;
+          localStatus.textContent = 'No se pudo preparar el aviso. Abre esta página en Chrome y vuelve a intentarlo.';
+        });
+    }
+    return preparing;
+  }
+
+  local.addEventListener('click', async () => {
+    if (!registration || asking || armed) return;
+    asking = true;
+    updatePermission();
+    try {
+      const grant = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
+      armed = grant === 'granted' && dialog.open;
+      localStatus.textContent = armed ? 'Prueba lista. Cambia de app ahora.' : 'Hace falta permitir las notificaciones para mostrar el aviso.';
+    } catch {
+      localStatus.textContent = 'El navegador no pudo pedir el permiso. Prueba desde Chrome.';
+    } finally {
+      asking = false;
+      updatePermission();
+    }
+  });
+
+  async function showLocalTest() {
+    armed = false;
+    try {
+      await registration.showNotification('Univalle · Prueba en tu teléfono', {
+        body: 'Así se verá una notificación de tu Bandeja.',
+        icon: new URL('./pinguino-192.png', location.href).href,
+        tag: 'univalle-prueba-local', renotify: true, lang: 'es-CO'
+      });
+      localStatus.textContent = 'El navegador entregó el aviso al sistema. Si solo aparece en el panel, revisa las notificaciones flotantes.';
+    } catch {
+      localStatus.textContent = 'El teléfono rechazó el aviso. Revisa el permiso de notificaciones de Chrome o Univalle.';
+    }
+    updatePermission();
   }
 
   async function readStatus() {
@@ -51,7 +99,14 @@
         if (previous) await previous.unsubscribe();
         clearedExpiry = data.started;
       }
-      status.textContent = labels[data.status] || '';
+      let message = labels[data.status] || '';
+      if (data.status === 'sent' && registration) {
+        const shown = await registration.getNotifications({ tag: 'univalle-prueba' });
+        if (shown.some(notice => notice.timestamp >= data.started)) {
+          message = 'Este dispositivo recibió el aviso por internet. Si solo lo ves en el panel, revisa las notificaciones flotantes.';
+        }
+      }
+      status.textContent = message;
       clearTimeout(timer);
       if (data.status === 'pending') timer = setTimeout(readStatus, 4000);
     } catch { /* The last visible status remains available offline. */ }
@@ -61,19 +116,14 @@
     if (!dialog.open) dialog.showModal();
     updatePermission();
     if (deviceHint()) return;
+    await prepareWorker();
     await connection.ready;
     if (!connection.connected()) {
       status.textContent = 'Conecta tu Bandeja para enviar una prueba.';
       return;
     }
-    try {
-      await navigator.serviceWorker.register('./notificaciones-sw.js', { scope: './', updateViaCache: 'none' });
-      registration = await navigator.serviceWorker.ready;
-      updatePermission();
-      await readStatus();
-    } catch {
-      status.textContent = 'No se pudo preparar el servicio de notificaciones. Vuelve a abrir la prueba.';
-    }
+    updatePermission();
+    await readStatus();
   }
 
   send.addEventListener('click', async () => {
@@ -107,9 +157,16 @@
   });
 
   launcher.addEventListener('click', openTest);
-  dialog.addEventListener('close', () => { clearTimeout(timer); document.querySelector('.fab').focus(); });
+  dialog.addEventListener('close', () => {
+    clearTimeout(timer);
+    if (armed) localStatus.textContent = '';
+    armed = false;
+    document.querySelector('.fab').focus();
+  });
   document.addEventListener('visibilitychange', () => {
+    if (document.hidden && armed && dialog.open) showLocalTest();
     if (dialog.open && !document.hidden) { updatePermission(); readStatus(); }
   });
+  if (window.isSecureContext && 'serviceWorker' in navigator) prepareWorker();
   if (location.hash === '#prueba-aviso') openTest();
 })();

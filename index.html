@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="./bandeja/pinguino-192.png">
   <title>Study Planner - Dashboard Interactivo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -357,6 +358,11 @@ body.fab-menu-open .fab { transform: scale(1.1) rotate(90deg); box-shadow: 0 6px
 .fab-test { bottom: 18.5rem; width: auto; padding: 0 0.65rem; gap: 0.3rem; border-radius: 20px; background: #302a48; color: #f1ebff; font: 600 0.78rem/1 system-ui; text-decoration: none; }
 @media (max-width: 768px) { .fab-test { bottom: 17.5rem; right: 1.2rem; } }
 @media (max-height: 380px) { .fab-test { bottom: 2rem; right: 6.5rem; } }
+
+.fab-install { bottom: 21.5rem; }
+.fab-install img { width: 21px; height: 21px; border-radius: 50%; }
+@media (max-width: 768px) { .fab-install { bottom: 20.5rem; } }
+@media (max-height: 440px) { .fab-install { bottom: 5.2rem; right: 6.5rem; } }
 .fab-back { left: 2rem; }
 .fab-down { left: 6rem; }
 .fab-back.visible, .fab-down.visible { display: flex; }
@@ -573,7 +579,8 @@ body.fab-menu-open .fab { transform: scale(1.1) rotate(90deg); box-shadow: 0 6px
   <button class="fab-down" id="fab-down" onclick="scrollToTimetable()" title="Ver horario dinámico">⬇</button>
 
   <!-- FLOATING ACTION BUTTONS -->
-  <a class="fab-test fab-secondary" href="./bandeja/?v=avisos#prueba-aviso" title="Probar notificación"><span aria-hidden="true">🧪</span> Probar aviso</a>
+  <a class="fab-test fab-install fab-secondary" href="./bandeja/?v=pinguino#instalar"><img src="./bandeja/pinguino-192.png" alt=""> Agregar a inicio</a>
+  <a class="fab-test fab-secondary" href="./bandeja/?v=pinguino#prueba-aviso" title="Probar notificación"><span aria-hidden="true">🧪</span> Probar aviso</a>
   <button class="fab-pdf fab-secondary" id="fab-pdf" onclick="generatePDFReport()" title="Generar Reporte Semanal (PDF)">📄</button>
   <button class="fab-reminders fab-secondary" id="fab-reminders" onclick="openFullscreen('reminders-page')" title="Recordatorios y Sincronización">🔔</button>
   <button class="fab-stats fab-secondary" id="fab-stats" onclick="openFullscreen('stats-page')" title="Estadísticas y Progreso">📊</button>
