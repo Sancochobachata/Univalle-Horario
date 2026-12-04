@@ -117,9 +117,12 @@ async function copyGmailSearch(item, button) {
 }
 
 function inboxOriginalLink(item, label) {
-  if (!item.originalUrl) return null;
+  if (!item.messageId) return null;
   const link = inboxControl('a', label, 'inbox-action');
-  link.href = item.originalUrl;
+  link.href = item.originalUrl || new URL(
+    '/correo-original/' + encodeURIComponent(item.messageId),
+    'https://univalle-horario-privado.cgalviz007.chatgpt.site'
+  ).href;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   return link;
