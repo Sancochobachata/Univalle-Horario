@@ -12,7 +12,7 @@ self.addEventListener('fetch', event => {
 self.addEventListener('push', event => {
   event.waitUntil(self.registration.showNotification('Univalle · Notificación de prueba', {
     body: 'Así se ve un aviso de nueva tarea en tu dispositivo.',
-    icon: new URL('pinguino-192.png', self.registration.scope).href,
+    icon: new URL('pinguino-192.png?v=baile', self.registration.scope).href,
     tag: 'univalle-prueba', renotify: true,
     lang: 'es-CO'
   }));

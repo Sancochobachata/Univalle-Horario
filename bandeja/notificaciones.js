@@ -71,7 +71,7 @@
     try {
       await registration.showNotification('Univalle · Prueba en tu teléfono', {
         body: 'Así se verá una notificación de tu Bandeja.',
-        icon: new URL('./pinguino-192.png', location.href).href,
+        icon: new URL('./pinguino-192.png?v=baile', location.href).href,
         tag: 'univalle-prueba-local', renotify: true, lang: 'es-CO'
       });
       localStatus.textContent = 'El navegador entregó el aviso al sistema. Si solo aparece en el panel, revisa las notificaciones flotantes.';

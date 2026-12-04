@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="manifest" href="./app.webmanifest?v=pinguino">
-  <link rel="icon" type="image/png" href="./pinguino-192.png">
-  <link rel="apple-touch-icon" href="./pinguino-192.png">
+  <link rel="manifest" href="./app.webmanifest?v=baile">
+  <link rel="icon" type="image/png" href="./pinguino-192.png?v=baile">
+  <link rel="apple-touch-icon" href="./pinguino-192.png?v=baile">
   <title>Study Planner - Dashboard Interactivo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -779,10 +779,10 @@ button.inbox-dot { padding: 0; border: 0; background: var(--subject-accent, #a78
   <button class="fab-down" id="fab-down" onclick="scrollToTimetable()" title="Ver horario dinámico">⬇</button>
 
   <!-- FLOATING ACTION BUTTONS -->
-  <button type="button" id="fab-install" class="fab-test fab-install fab-secondary" aria-haspopup="dialog"><img src="./pinguino-192.png" alt=""> Agregar a inicio</button>
+  <button type="button" id="fab-install" class="fab-test fab-install fab-secondary" aria-haspopup="dialog"><img src="./pinguino-192.png?v=baile" alt=""> Agregar a inicio</button>
   <dialog id="install-dialog" aria-labelledby="install-title">
     <form method="dialog"><button class="inbox-action" aria-label="Cerrar instalación">✕</button></form>
-    <img class="install-icon" src="./pinguino-192.png" alt="Pingüino con la camiseta roja de Univalle" width="72" height="72">
+    <img class="install-icon" src="./pinguino-192.png?v=baile" alt="Pingüino con la camiseta roja de Univalle" width="72" height="72">
     <h2 id="install-title">Univalle en tu pantalla de inicio</h2>
     <p id="install-help" role="status"></p>
     <button id="install-confirm" type="button" class="inbox-action inbox-complete" hidden>Instalar Univalle</button>
@@ -1069,7 +1069,7 @@ button.inbox-dot { padding: 0; border: 0; background: var(--subject-accent, #a78
   <script src="./conexion.js"></script>
   <script src="./inbox.js?v=avisos"></script>
   <script src="./instalar.js" defer></script>
-  <script src="./notificaciones.js?v=pinguino" defer></script>
+  <script src="./notificaciones.js?v=baile" defer></script>
   <script>
     // ==========================================
     // 1. DATOS DE LA APLICACIÓN
