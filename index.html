@@ -477,6 +477,8 @@ body.fab-menu-open .fab { transform: scale(1.1) rotate(90deg); box-shadow: 0 6px
   .print-task-list th, .print-task-list td { border: 1px solid #cbd5e1; padding: 6pt; text-align: left; font-size: 10pt; color: #0f172a; }
   .print-task-list th { background-color: #f1f5f9; font-weight: bold; }
 }
+.tab-inbox-link { display: inline-flex; justify-content: center; align-items: center; text-decoration: none; }
+.tab-inbox-link:focus-visible { outline: 2px solid #c4b5fd; outline-offset: -2px; }
   </style>
 </head>
 <body>
@@ -739,6 +741,7 @@ body.fab-menu-open .fab { transform: scale(1.1) rotate(90deg); box-shadow: 0 6px
             <div class="tabs">
               <button class="tab-btn active" id="tab-pending" onclick="switchTab('pending')">📌 Pendientes <span class="tab-count" id="count-pending">0</span></button>
               <button class="tab-btn" id="tab-archived" onclick="switchTab('archived')">✅ Archivadas <span class="tab-count" id="count-archived">0</span></button>
+              <a class="tab-btn tab-inbox-link" id="tab-inbox-link" href="https://univalle-horario-privado.cgalviz007.chatgpt.site/#bandeja">📥 Bandeja</a>
             </div>
             <div class="filter-item">
               <label for="sort-filter">Ordenar por:</label>
@@ -755,7 +758,6 @@ body.fab-menu-open .fab { transform: scale(1.1) rotate(90deg); box-shadow: 0 6px
               </select>
             </div>
           </div>
-        </div>
         <div class="table-container">
           <table id="study-table" class="table-fit">
             <thead>
