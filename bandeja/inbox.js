@@ -83,6 +83,15 @@ function inboxControl(tag, label, className) {
   return element;
 }
 
+function inboxAction(tag, label, icon, extraClass = '') {
+  const action = inboxControl(tag, label, ('inbox-action ' + extraClass).trim());
+  const symbol = document.createElement('span');
+  symbol.setAttribute('aria-hidden', 'true');
+  symbol.textContent = icon;
+  action.prepend(symbol);
+  return action;
+}
+
 function inboxToast(message, options = {}) {
   const toast = document.getElementById('inbox-toast');
   const dismiss = document.getElementById('inbox-toast-dismiss');
@@ -118,7 +127,7 @@ async function copyGmailSearch(item, button) {
 
 function inboxOriginalLink(item, label) {
   if (!item.messageId) return null;
-  const link = inboxControl('a', label, 'inbox-action');
+  const link = inboxAction('a', label, '↗');
   link.href = item.originalUrl || new URL(
     '/correo-original/' + encodeURIComponent(item.messageId),
     'https://univalle-horario-privado.cgalviz007.chatgpt.site'
@@ -168,7 +177,7 @@ async function copyInboxSubject(subject, status) {
 function inboxGmailActions(item, actions) {
   const status = inboxControl('div', '', 'inbox-mail-feedback');
   status.setAttribute('role', 'status');
-  const copy = inboxControl('button', 'Copiar asunto', 'inbox-action');
+  const copy = inboxAction('button', 'Copiar asunto', '📋');
   copy.addEventListener('click', () => {
     if (item.emailSubject) return copyInboxSubject(item.emailSubject, status);
     status.textContent = item.emailSubject === '' ? 'Este correo llegó sin asunto.' : 'El asunto está pendiente de sincronizar.';
@@ -177,7 +186,7 @@ function inboxGmailActions(item, actions) {
 
   const mobile = gmailMobileApp();
   if (mobile) {
-    const launch = inboxControl('a', 'Abrir app Gmail', 'inbox-action');
+    const launch = inboxAction('a', 'Abrir app Gmail', '📲');
     launch.href = mobile.href;
     launch.addEventListener('click', () => {
       const store = inboxControl('a', mobile.storeName, '');
@@ -288,7 +297,7 @@ async function openInboxEmail(item) {
           entry.textContent = attachment.name;
         }
         if (attachment.downloadable) {
-          const download = inboxControl('button', 'Descargar archivo', 'inbox-action inbox-attachment-download');
+          const download = inboxAction('button', 'Descargar archivo', '↓', 'inbox-attachment-download');
           download.setAttribute('aria-label', 'Descargar ' + attachment.name);
           download.addEventListener('click', () => downloadInboxAttachment(item, attachment, index, download));
           entry.append(download);
@@ -307,11 +316,11 @@ async function openInboxEmail(item) {
 }
 
 function inboxMailActions(item, actions) {
-  const read = inboxControl('button', 'Leer correo', 'inbox-action');
+  const read = inboxAction('button', 'Leer correo', '✉️');
   read.addEventListener('click', () => openInboxEmail(item));
   actions.append(read);
   if (item.rfcMessageId && !window.univalleConnection) {
-    const copy = inboxControl('button', 'Copiar búsqueda', 'inbox-action');
+    const copy = inboxAction('button', 'Copiar búsqueda', '🔍');
     copy.addEventListener('click', () => copyGmailSearch(item, copy));
     actions.append(copy);
   }
@@ -324,7 +333,7 @@ function renderAcademicInbox(animate = false) {
   const count = academicInbox.items.filter((item) => !item.cancelled && item.userState === 'open').length;
   document.getElementById('count-inbox').textContent = count;
   stat.textContent = academicInbox.error || (academicInbox.checkedAt
-    ? 'Última revisión · ' + new Intl.DateTimeFormat('es-CO', {
+    ? 'Última revisión de Gmail · ' + new Intl.DateTimeFormat('es-CO', {
       dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Bogota'
     }).format(new Date(academicInbox.checkedAt))
     : 'Pendiente de la primera revisión del correo institucional.');
@@ -390,7 +399,8 @@ function renderAcademicInbox(animate = false) {
     const actions = document.createElement('div');
     actions.className = 'inbox-actions';
     if (!item.cancelled) {
-      const done = inboxControl('button', item.userState === 'done' ? 'Volver a pendientes' : 'Completar', 'inbox-action inbox-complete');
+      const done = inboxAction('button', item.userState === 'done' ? 'Volver a pendientes' : 'Completar',
+        item.userState === 'done' ? '↩' : '✓', 'inbox-complete');
       done.disabled = academicInbox.saving.has(item.id);
       done.addEventListener('click', () => updateAcademicItem(item, item.userState === 'done' ? 'open' : 'done', done));
       actions.append(done);
