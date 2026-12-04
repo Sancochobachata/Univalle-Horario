@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Descargar mis tareas de Univalle Horario</title>
+  <style>
+    body { background: #0f172a; color: #f8fafc; font: 1rem/1.55 system-ui, sans-serif; max-width: 36rem; margin: 4rem auto; padding: 0 1rem; }
+    button { color: inherit; background: #5b21b6; border: 0; border-radius: .5rem; padding: .7rem 1rem; font: inherit; cursor: pointer; }
+    a { color: #a78bfa; }
+  </style>
+</head>
+<body>
+  <h1>Descargar mis tareas</h1>
+  <p>Usa el navegador donde guardaste tus tareas. Descarga el archivo y selecciónalo desde la Bandeja de tu copia privada.</p>
+  <button id="download" type="button">Descargar copia</button>
+  <p id="status" role="status"></p>
+  <p><a href="./">Volver a Univalle Horario</a></p>
+  <script>
+    document.getElementById('download').addEventListener('click', () => {
+      const status = document.getElementById('status');
+      try {
+        const studyPlanFull = JSON.parse(localStorage.getItem('studyPlanFull') ?? 'null');
+        const customTasks = JSON.parse(localStorage.getItem('customTasks') ?? '[]');
+        const completedTasks = JSON.parse(localStorage.getItem('completedTasks') ?? '[]');
+        if (studyPlanFull === null && !customTasks.length && !completedTasks.length) {
+          status.textContent = 'En este navegador todavía no hay tareas guardadas ni tareas marcadas como hechas.';
+          return;
+        }
+
+        const json = JSON.stringify({ version: 1, studyPlanFull, customTasks, completedTasks });
+        const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'mis-tareas-univalle.json';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = 'Copia descargada. Vuelve a la Bandeja y pulsa Importar copia.';
+      } catch {
+        status.textContent = 'El navegador no pudo leer los datos guardados.';
+      }
+    });
+  </script>
+</body>
+</html>
